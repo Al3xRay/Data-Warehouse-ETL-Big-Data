@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Diagrama</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body {
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .mermaid {
+            width: 95vw;
+            max-height: 95vh;
+        }
+        .mermaid svg {
+            width: 100% !important;
+            height: auto !important;
+            max-height: 95vh;
+        }
+        @media print {
+            @page { margin: 0.5cm; size: landscape; }
+            html, body { width: 100%; height: 100%; }
+            .mermaid { width: 100%; max-height: 100vh; }
+            .mermaid svg { width: 100% !important; height: auto !important; max-height: 100vh; }
+        }
+    </style>
+</head>
+<body>
+    <div class="mermaid">
+sequenceDiagram
+    autonumber
+    participant W as ExtractionWorker
+    participant O as ExtractionOrchestrator
+    participant C as CsvExtractor
+    participant D as DatabaseExtractor
+    participant A as ApiExtractor
+    participant DL as DataLoader
+    participant L as ILogger
+
+    W->>O: RunExtractionAsync(cancellationToken)
+    O->>L: Log Inicio de ciclo
+    par Extraccion Paralela
+        O->>C: ExtractAsync()
+        Note over C: Lee CSV con CsvHelper
+        C->>C: ValidateHeaders()
+        C->>C: ParseRecords()
+        C-->>O: ExtractionResult
+    and
+        O->>D: ExtractAsync()
+        Note over D: Query paginado a BD
+        D->>D: ExecuteQueryAsync()
+        D-->>O: ExtractionResult
+    and
+        O->>A: ExtractAsync()
+        Note over A: Consume API REST
+        A->>A: FetchPageAsync()
+        A->>A: HandleRateLimit()
+        A-->>O: ExtractionResult
+    end
+    O->>O: EvaluateFailurePolicy()
+    O->>O: ConsolidateResults()
+    O->>DL: LoadToStagingAsync()
+    DL->>DL: BulkInsertAsync()
+    DL-->>O: Confirmacion
+    O->>L: Log Metricas
+    O-->>W: ExtractionSummary
+    </div>
+    <script>mermaid.initialize({startOnLoad: true, theme: 'default', fontSize: 14});</script>
+</body>
+</html>

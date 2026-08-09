@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Diagrama</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body {
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .mermaid {
+            width: 95vw;
+            max-height: 95vh;
+        }
+        .mermaid svg {
+            width: 100% !important;
+            height: auto !important;
+            max-height: 95vh;
+        }
+        @media print {
+            @page { margin: 0.5cm; size: landscape; }
+            html, body { width: 100%; height: 100%; }
+            .mermaid { width: 100%; max-height: 100vh; }
+            .mermaid svg { width: 100% !important; height: auto !important; max-height: 100vh; }
+        }
+    </style>
+</head>
+<body>
+    <div class="mermaid">
+flowchart TD
+    RESULTS["Resultados de Task.WhenAll"] --> EVALUATE{"Evaluar resultados"}
+    EVALUATE --> ALL_OK{"Todos exitosos?"}
+    ALL_OK -- Si --> PERSIST_ALL["Persistir todos los datos via DataLoader"]
+    ALL_OK -- No --> CHECK_POLICY{"Politica configurada?"}
+    CHECK_POLICY -- ContinueOnPartialFailure --> PERSIST_PARTIAL["Persistir exitosas - Log fallidas"]
+    CHECK_POLICY -- AbortOnAnyFailure --> ALL_FAIL{"Todas fallaron?"}
+    CHECK_POLICY -- RetryFailedOnly --> RETRY_LOOP["Reintentar fallidos"]
+    ALL_FAIL -- Si --> ABORT_ALL["Abortar - Alerta critica"]
+    ALL_FAIL -- No --> ABORT_PARTIAL["Abortar - Datos incompletos"]
+    RETRY_LOOP --> RETRY_OK{"Reintento exitoso?"}
+    RETRY_OK -- Si --> PERSIST_ALL
+    RETRY_OK -- No --> PERSIST_PARTIAL
+    PERSIST_ALL --> LOG_SUCCESS["Log: Extraccion completa"]
+    PERSIST_PARTIAL --> LOG_PARTIAL["Log: Extraccion parcial"]
+    ABORT_ALL --> LOG_CRITICAL["Log: Fallo total"]
+    ABORT_PARTIAL --> LOG_ABORT["Log: Ciclo abortado"]
+    </div>
+    <script>mermaid.initialize({startOnLoad: true, theme: 'default', fontSize: 14});</script>
+</body>
+</html>

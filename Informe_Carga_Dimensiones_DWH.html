@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Informe de Carga de Dimensiones - DW_SistemaVentas</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+:root{--primary:#1e40af;--primary-light:#3b82f6;--accent:#0ea5e9;--success:#16a34a;--dark:#0f172a;--dark2:#1e293b;--light:#f1f5f9;--border:#e2e8f0;--text:#1e293b;--text-muted:#64748b;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:#f8fafc;color:var(--text);line-height:1.7;}
+.cover{background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 50%,#0c4a6e 100%);color:white;padding:80px 60px;min-height:100vh;display:flex;flex-direction:column;justify-content:center;page-break-after:always;}
+.cover-badge{display:inline-block;background:rgba(59,130,246,0.2);border:1px solid rgba(59,130,246,0.4);color:#93c5fd;padding:6px 18px;border-radius:100px;font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:30px;}
+.cover h1{font-size:46px;font-weight:800;line-height:1.15;margin-bottom:16px;background:linear-gradient(135deg,#fff,#93c5fd);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.cover h2{font-size:22px;font-weight:400;color:#94a3b8;margin-bottom:50px;}
+.cover-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:60px;}
+.cover-meta-item{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:20px 24px;}
+.cover-meta-item .label{font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px;}
+.cover-meta-item .value{font-size:15px;font-weight:600;color:#e2e8f0;}
+.cover-stats{display:flex;gap:40px;margin-top:50px;}
+.stat .num{font-size:48px;font-weight:800;color:#3b82f6;display:block;}
+.stat .desc{font-size:13px;color:#94a3b8;}
+.content{max-width:960px;margin:0 auto;padding:60px 40px;}
+.section{margin-bottom:60px;}
+.section-header{display:flex;align-items:center;gap:14px;margin-bottom:28px;padding-bottom:16px;border-bottom:2px solid var(--border);}
+.section-num{width:40px;height:40px;background:linear-gradient(135deg,var(--primary),var(--accent));color:white;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex-shrink:0;}
+.section-title{font-size:24px;font-weight:700;color:var(--dark);}
+.section-sub{font-size:13px;color:var(--text-muted);font-weight:400;}
+.dim-card{background:white;border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:40px;box-shadow:0 1px 3px rgba(0,0,0,0.06);}
+.dim-card-header{background:linear-gradient(135deg,var(--dark) 0%,var(--dark2) 100%);padding:24px 32px;display:flex;align-items:center;justify-content:space-between;}
+.dim-card-header h3{color:white;font-size:20px;font-weight:700;display:flex;align-items:center;gap:10px;}
+.dim-card-header h3 code{font-family:monospace;font-size:18px;color:#93c5fd;}
+.badge{padding:4px 14px;border-radius:100px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;}
+.badge-scd2{background:#7c3aed;color:white;}
+.badge-role{background:#0369a1;color:white;}
+.badge-fixed{background:#047857;color:white;}
+.badge-meta{background:#92400e;color:white;}
+.dim-card-body{padding:28px 32px;}
+.dim-description{background:#f8fafc;border-left:4px solid var(--primary-light);padding:16px 20px;border-radius:0 8px 8px 0;margin-bottom:24px;font-size:14px;color:var(--text-muted);}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;}
+.stat-box{background:var(--light);border-radius:10px;padding:16px;text-align:center;}
+.stat-box .n{font-size:26px;font-weight:800;color:var(--primary);display:block;}
+.stat-box .l{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;}
+.col-title{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:12px;}
+table.cols{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:24px;}
+table.cols th{background:var(--dark);color:#94a3b8;padding:10px 14px;text-align:left;font-weight:600;font-size:11px;text-transform:uppercase;}
+table.cols td{padding:9px 14px;border-bottom:1px solid var(--border);vertical-align:top;}
+table.cols tr:last-child td{border-bottom:none;}
+table.cols tr:nth-child(even) td{background:#f8fafc;}
+table.cols td code{background:#e0f2fe;color:#0369a1;padding:2px 6px;border-radius:4px;font-family:monospace;font-size:12px;}
+.pk-badge{background:#fef3c7;color:#92400e;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700;margin-left:4px;}
+.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:32px;}
+.summary-card{background:white;border:1px solid var(--border);border-radius:12px;padding:20px;display:flex;align-items:center;gap:14px;}
+.summary-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.summary-card .name{font-weight:600;font-size:14px;}
+.summary-card .count{font-size:22px;font-weight:800;color:var(--primary);}
+.screenshot-label{font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.screenshot-wrapper{border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:24px;}
+.screenshot-wrapper img{width:100%;display:block;}
+.screenshot-caption{font-size:11px;color:var(--text-muted);text-align:center;padding:6px;background:var(--light);border-top:1px solid var(--border);}
+.github-box{background:linear-gradient(135deg,#0f172a,#1e293b);border-radius:16px;padding:32px;display:flex;align-items:center;gap:24px;}
+.github-box .gh-title{color:white;font-size:18px;font-weight:700;margin-bottom:6px;}
+.github-box .gh-url{color:#60a5fa;font-family:monospace;font-size:13px;text-decoration:none;}
+.footer{background:var(--dark);color:#64748b;text-align:center;padding:30px;font-size:12px;margin-top:60px;}
+.footer strong{color:#94a3b8;}
+@media print{.cover{min-height:auto;}body{background:white;}}
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="cover-badge">Big Data - Data Warehouse</div>
+  <h1>Informe de Carga<br/>de Dimensiones</h1>
+  <h2>Data Warehouse - Sistema de Analisis de Ventas</h2>
+  <div class="cover-meta">
+    <div class="cover-meta-item"><div class="label">Autor</div><div class="value">Alexander Gomez</div></div>
+    <div class="cover-meta-item"><div class="label">Base de Datos</div><div class="value">DW_SistemaVentas</div></div>
+    <div class="cover-meta-item"><div class="label">Fecha</div><div class="value">Agosto 2026</div></div>
+    <div class="cover-meta-item"><div class="label">Motor</div><div class="value">SQL Server 17.0.4025</div></div>
+    <div class="cover-meta-item"><div class="label">Servidor</div><div class="value">ALEXANDER\alexa (localdb)</div></div>
+    <div class="cover-meta-item"><div class="label">Correo</div><div class="value">alexandergomez41005@gmail.com</div></div>
+  </div>
+  <div class="cover-stats">
+    <div class="stat"><span class="num">6</span><span class="desc">Dimensiones Cargadas</span></div>
+    <div class="stat"><span class="num">11,413</span><span class="desc">Registros Totales</span></div>
+    <div class="stat"><span class="num">100%</span><span class="desc">Integridad Verificada</span></div>
+  </div>
+</div>
+
+<div class="content">
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <div><div class="section-title">Introduccion</div><div class="section-sub">Contexto y objetivo del proceso</div></div>
+    </div>
+    <p style="margin-bottom:16px;">El presente informe documenta el proceso de <strong>carga de las dimensiones</strong> del Data Warehouse <code style="background:#e0f2fe;color:#0369a1;padding:2px 6px;border-radius:4px;">DW_SistemaVentas</code>, desarrollado como parte del proyecto de <em>Sistema de Analisis de Ventas con Proceso ETL</em>.</p>
+    <p style="margin-bottom:16px;">El Data Warehouse implementa un esquema <strong>estrella (Star Schema)</strong> compuesto por 6 tablas de dimension y 1 tabla de hechos principal. Las dimensiones almacenan los atributos descriptivos del negocio y permiten el analisis multidimensional de las metricas de ventas.</p>
+    <p>Las fuentes de datos originales provienen de archivos CSV (<code>customers.csv</code>, <code>products.csv</code>, <code>orders.csv</code>) y una API REST externa. El proceso ETL fue ejecutado en <strong>SQL Server 17.0.4025</strong> usando SQL Server Management Studio (SSMS).</p>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <div><div class="section-title">Resumen General de Dimensiones</div><div class="section-sub">Conteo de registros cargados por tabla</div></div>
+    </div>
+    <div class="summary-grid">
+      <div class="summary-card"><div class="summary-icon" style="background:#dbeafe;">&#128197;</div><div><div class="name">dim.Tiempo</div><div class="count">4,384</div></div></div>
+      <div class="summary-card"><div class="summary-icon" style="background:#dcfce7;">&#128100;</div><div><div class="name">dim.Cliente</div><div class="count">5,002</div></div></div>
+      <div class="summary-card"><div class="summary-icon" style="background:#fef9c3;">&#128230;</div><div><div class="name">dim.Producto</div><div class="count">2,002</div></div></div>
+      <div class="summary-card"><div class="summary-icon" style="background:#fce7f3;">&#128260;</div><div><div class="name">dim.EstadoOrden</div><div class="count">7</div></div></div>
+      <div class="summary-card"><div class="summary-icon" style="background:#f3e8ff;">&#128179;</div><div><div class="name">dim.MetodoPago</div><div class="count">9</div></div></div>
+      <div class="summary-card"><div class="summary-icon" style="background:#ffedd5;">&#128193;</div><div><div class="name">dim.FuenteDatos</div><div class="count">9</div></div></div>
+    </div>
+    <div class="screenshot-label">Evidencia 1: Resumen General ejecutado en SSMS</div>
+    <div class="screenshot-wrapper">
+      <img src="Capturas Dimensiones DWH/Screenshot 2026-08-08 231508.png" alt="Resumen general"/>
+      <div class="screenshot-caption">Figura 1 - Resumen general: conteo de registros por dimension, rango de fechas de dim.Tiempo y muestra de dim.Cliente</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <div><div class="section-title">Descripcion de Dimensiones</div><div class="section-sub">Estructura detallada y evidencia de carga de cada tabla</div></div>
+    </div>
+
+    <div class="dim-card">
+      <div class="dim-card-header"><h3>&#128197; <code>dim.Tiempo</code></h3><span class="badge badge-role">Role-Playing Dimension</span></div>
+      <div class="dim-card-body">
+        <div class="dim-description">Dimension de tiempo precargada mediante un generador CTE recursivo. Cubre el rango <strong>2019-01-01 hasta 2030-12-31</strong> (13 anos, 4,383 dias) mas el registro especial de fecha desconocida (1900-01-01). Es una role-playing dimension utilizada como FechaKey en todas las tablas de hechos que contienen fechas.</div>
+        <div class="stats-row">
+          <div class="stat-box"><span class="n">4,384</span><span class="l">Total Registros</span></div>
+          <div class="stat-box"><span class="n">13</span><span class="l">Anos Cubiertos</span></div>
+          <div class="stat-box"><span class="n">2019</span><span class="l">Ano Inicial</span></div>
+          <div class="stat-box"><span class="n">2030</span><span class="l">Ano Final</span></div>
+        </div>
+        <p class="col-title">Columnas de la Tabla</p>
+        <table class="cols">
+          <thead><tr><th>Columna</th><th>Tipo</th><th>Descripcion</th></tr></thead>
+          <tbody>
+            <tr><td><code>FechaKey</code> <span class="pk-badge">PK</span></td><td><code>INT</code></td><td>Clave surrogate en formato YYYYMMDD (ej: 20250115)</td></tr>
+            <tr><td><code>Fecha</code></td><td><code>DATE</code></td><td>Fecha completa</td></tr>
+            <tr><td><code>Anio</code></td><td><code>SMALLINT</code></td><td>Ano de la fecha</td></tr>
+            <tr><td><code>Trimestre</code></td><td><code>TINYINT</code></td><td>Trimestre del ano (1-4)</td></tr>
+            <tr><td><code>NombreTrimestre</code></td><td><code>VARCHAR(10)</code></td><td>Ej: Q1-2025</td></tr>
+            <tr><td><code>Mes</code></td><td><code>TINYINT</code></td><td>Mes del ano (1-12)</td></tr>
+            <tr><td><code>NombreMes</code></td><td><code>NVARCHAR(20)</code></td><td>Nombre completo en espanol: Enero, Febrero...</td></tr>
+            <tr><td><code>NombreMesCorto</code></td><td><code>CHAR(3)</code></td><td>Abreviatura: Ene, Feb...</td></tr>
+            <tr><td><code>DiaMes</code></td><td><code>TINYINT</code></td><td>Dia del mes (1-31)</td></tr>
+            <tr><td><code>DiaSemana</code></td><td><code>TINYINT</code></td><td>1=Lunes ... 7=Domingo (ISO)</td></tr>
+            <tr><td><code>NombreDia</code></td><td><code>NVARCHAR(20)</code></td><td>Nombre del dia en espanol</td></tr>
+            <tr><td><code>Semana</code></td><td><code>TINYINT</code></td><td>Numero de semana ISO del ano</td></tr>
+            <tr><td><code>EsFinSemana</code></td><td><code>BIT</code></td><td>1 si es Sabado o Domingo</td></tr>
+            <tr><td><code>EsFeriado</code></td><td><code>BIT</code></td><td>1 si es dia feriado</td></tr>
+            <tr><td><code>AnioFiscal</code></td><td><code>SMALLINT</code></td><td>Ano fiscal (igual al calendario)</td></tr>
+            <tr><td><code>TrimestreFiscal</code></td><td><code>TINYINT</code></td><td>Trimestre fiscal</td></tr>
+            <tr><td><code>PrimerDiaMes</code></td><td><code>DATE</code></td><td>Primer dia del mes correspondiente</td></tr>
+            <tr><td><code>UltimoDiaMes</code></td><td><code>DATE</code></td><td>Ultimo dia del mes correspondiente</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="dim-card">
+      <div class="dim-card-header"><h3>&#128100; <code>dim.Cliente</code></h3><span class="badge badge-scd2">SCD Tipo 2</span></div>
+      <div class="dim-card-body">
+        <div class="dim-description">Dimension de clientes con soporte para <strong>Slowly Changing Dimension Tipo 2</strong>, lo que permite mantener el historial completo de cambios en los atributos del cliente. Contiene 5,000 clientes reales cargados desde <code>customers.csv</code>, mas 2 registros especiales (Desconocido y No Aplica) para evitar NULLs en la tabla de hechos.</div>
+        <div class="stats-row">
+          <div class="stat-box"><span class="n">5,002</span><span class="l">Total Registros</span></div>
+          <div class="stat-box"><span class="n">5,000</span><span class="l">Clientes Activos</span></div>
+          <div class="stat-box"><span class="n">245</span><span class="l">Paises</span></div>
+          <div class="stat-box"><span class="n">4,285</span><span class="l">Ciudades</span></div>
+        </div>
+        <p class="col-title">Columnas de la Tabla</p>
+        <table class="cols">
+          <thead><tr><th>Columna</th><th>Tipo</th><th>Descripcion</th></tr></thead>
+          <tbody>
+            <tr><td><code>ClienteKey</code> <span class="pk-badge">PK</span></td><td><code>INT IDENTITY</code></td><td>Surrogate key del DW (independiente del sistema origen)</td></tr>
+            <tr><td><code>CustomerID</code></td><td><code>NVARCHAR(50)</code></td><td>Business key del sistema origen (customers.csv)</td></tr>
+            <tr><td><code>NombreCompleto</code></td><td><code>NVARCHAR(200)</code></td><td>Nombre y apellido del cliente</td></tr>
+            <tr><td><code>Email</code></td><td><code>NVARCHAR(200)</code></td><td>Correo electronico</td></tr>
+            <tr><td><code>Telefono</code></td><td><code>NVARCHAR(50)</code></td><td>Numero de telefono</td></tr>
+            <tr><td><code>City</code></td><td><code>NVARCHAR(100)</code></td><td>Ciudad de residencia</td></tr>
+            <tr><td><code>Country</code></td><td><code>NVARCHAR(100)</code></td><td>Pais de residencia</td></tr>
+            <tr><td><code>Region</code></td><td><code>NVARCHAR(100)</code></td><td>Region geografica (enriquecida via API)</td></tr>
+            <tr><td><code>TipoCliente</code></td><td><code>NVARCHAR(50)</code></td><td>Segmentacion del cliente (enriquecida via API)</td></tr>
+            <tr><td><code>RangoEdad</code></td><td><code>NVARCHAR(20)</code></td><td>Rango etario (enriquecido via API)</td></tr>
+            <tr><td><code>Genero</code></td><td><code>NVARCHAR(20)</code></td><td>Genero del cliente (enriquecido via API)</td></tr>
+            <tr><td><code>FechaInicioVigencia</code></td><td><code>DATE</code></td><td>Inicio del periodo de validez del registro (SCD2)</td></tr>
+            <tr><td><code>FechaFinVigencia</code></td><td><code>DATE</code></td><td>Fin del periodo de validez del registro (SCD2)</td></tr>
+            <tr><td><code>EsActual</code></td><td><code>BIT</code></td><td>1 = version vigente del cliente (SCD2)</td></tr>
+            <tr><td><code>FechaCarga</code></td><td><code>DATETIME2(3)</code></td><td>Marca de tiempo de la carga ETL</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="dim-card">
+      <div class="dim-card-header"><h3>&#128230; <code>dim.Producto</code></h3><span class="badge badge-scd2">SCD Tipo 2</span></div>
+      <div class="dim-card-body">
+        <div class="dim-description">Dimension de productos con soporte <strong>SCD Tipo 2</strong> para mantener historial de cambios en precio o categoria. Contiene 2,000 productos cargados desde <code>products.csv</code>, distribuidos en 7 categorias. Incluye enriquecimiento de SubCategory via API REST.</div>
+        <div class="stats-row">
+          <div class="stat-box"><span class="n">2,002</span><span class="l">Total Registros</span></div>
+          <div class="stat-box"><span class="n">2,000</span><span class="l">Productos Activos</span></div>
+          <div class="stat-box"><span class="n">7</span><span class="l">Categorias</span></div>
+          <div class="stat-box"><span class="n">$508.44</span><span class="l">Precio Promedio</span></div>
+        </div>
+        <p class="col-title">Columnas de la Tabla</p>
+        <table class="cols">
+          <thead><tr><th>Columna</th><th>Tipo</th><th>Descripcion</th></tr></thead>
+          <tbody>
+            <tr><td><code>ProductoKey</code> <span class="pk-badge">PK</span></td><td><code>INT IDENTITY</code></td><td>Surrogate key del DW</td></tr>
+            <tr><td><code>ProductID</code></td><td><code>NVARCHAR(50)</code></td><td>Business key del sistema origen (products.csv)</td></tr>
+            <tr><td><code>NombreProducto</code></td><td><code>NVARCHAR(200)</code></td><td>Nombre descriptivo del producto</td></tr>
+            <tr><td><code>Category</code></td><td><code>NVARCHAR(100)</code></td><td>Categoria principal (Toys, Books, Food, Home, Sports, Clothing, Electronics)</td></tr>
+            <tr><td><code>SubCategory</code></td><td><code>NVARCHAR(100)</code></td><td>Sub-categoria enriquecida via API</td></tr>
+            <tr><td><code>PrecioLista</code></td><td><code>DECIMAL(18,4)</code></td><td>Precio unitario de lista en USD</td></tr>
+            <tr><td><code>Stock</code></td><td><code>INT</code></td><td>Cantidad disponible en inventario</td></tr>
+            <tr><td><code>Moneda</code></td><td><code>VARCHAR(10)</code></td><td>Codigo de moneda (USD por defecto)</td></tr>
+            <tr><td><code>Estado</code></td><td><code>NVARCHAR(20)</code></td><td>Estado del producto: Activo / Inactivo / Descontinuado</td></tr>
+            <tr><td><code>FechaInicioVigencia</code></td><td><code>DATE</code></td><td>Inicio del periodo de validez (SCD2)</td></tr>
+            <tr><td><code>FechaFinVigencia</code></td><td><code>DATE</code></td><td>Fin del periodo de validez (SCD2)</td></tr>
+            <tr><td><code>EsActual</code></td><td><code>BIT</code></td><td>1 = version vigente del producto (SCD2)</td></tr>
+            <tr><td><code>FechaCarga</code></td><td><code>DATETIME2(3)</code></td><td>Marca de tiempo de la carga ETL</td></tr>
+          </tbody>
+        </table>
+        <p class="col-title">Distribucion por Categoria</p>
+        <table class="cols">
+          <thead><tr><th>Categoria</th><th>Cantidad</th><th>Porcentaje</th></tr></thead>
+          <tbody>
+            <tr><td>Toys</td><td>325</td><td>16.25%</td></tr>
+            <tr><td>Books</td><td>303</td><td>15.15%</td></tr>
+            <tr><td>Food</td><td>295</td><td>14.75%</td></tr>
+            <tr><td>Home</td><td>289</td><td>14.45%</td></tr>
+            <tr><td>Sports</td><td>279</td><td>13.95%</td></tr>
+            <tr><td>Clothing</td><td>279</td><td>13.95%</td></tr>
+            <tr><td>Electronics</td><td>230</td><td>11.50%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="dim-card">
+      <div class="dim-card-header"><h3>&#128260; <code>dim.EstadoOrden</code></h3><span class="badge badge-fixed">Dominio Fijo</span></div>
+      <div class="dim-card-body">
+        <div class="dim-description">Dimension pequena de dominio fijo que cataloga los posibles estados de una orden de venta. Los valores fueron derivados directamente de los datos reales del CSV (Shipped, Delivered, Cancelled, Pending). Incluye flags de negocio para facilitar el analisis.</div>
+        <div class="stats-row">
+          <div class="stat-box"><span class="n">7</span><span class="l">Total Registros</span></div>
+          <div class="stat-box"><span class="n">5</span><span class="l">Estados Negocio</span></div>
+          <div class="stat-box"><span class="n">3</span><span class="l">Estados Finales</span></div>
+          <div class="stat-box"><span class="n">2</span><span class="l">Estados Exitosos</span></div>
+        </div>
+        <p class="col-title">Datos Cargados</p>
+        <table class="cols">
+          <thead><tr><th>Key</th><th>EstadoOrden</th><th>EstadoOrdenES</th><th>EsEstadoFinal</th><th>EsEstadoExitoso</th></tr></thead>
+          <tbody>
+            <tr><td>-1</td><td>Unknown</td><td>Desconocido</td><td>No</td><td>No</td></tr>
+            <tr><td>0</td><td>NA</td><td>No Aplica</td><td>No</td><td>No</td></tr>
+            <tr><td>1</td><td>Pending</td><td>Pendiente</td><td>No</td><td>No</td></tr>
+            <tr><td>2</td><td>Shipped</td><td>Enviado</td><td>Si</td><td>Si</td></tr>
+            <tr><td>3</td><td>Delivered</td><td>Entregado</td><td>Si</td><td>Si</td></tr>
+            <tr><td>4</td><td>Cancelled</td><td>Cancelado</td><td>Si</td><td>No</td></tr>
+            <tr><td>5</td><td>Returned</td><td>Devuelto</td><td>Si</td><td>No</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="dim-card">
+      <div class="dim-card-header"><h3>&#128179; <code>dim.MetodoPago</code></h3><span class="badge badge-fixed">Dominio Fijo</span></div>
+      <div class="dim-card-body">
+        <div class="dim-description">Dimension de dominio fijo que cataloga los metodos de pago aceptados en el sistema de ventas. Agrupa los metodos en tipos (Digital, Credito, Debito, Efectivo, Transferencia) para facilitar los analisis agregados.</div>
+        <div class="stats-row">
+          <div class="stat-box"><span class="n">9</span><span class="l">Total Registros</span></div>
+          <div class="stat-box"><span class="n">7</span><span class="l">Metodos Negocio</span></div>
+          <div class="stat-box"><span class="n">5</span><span class="l">Tipos Metodo</span></div>
+          <div class="stat-box"><span class="n">2</span><span class="l">Especiales</span></div>
+        </div>
+        <p class="col-title">Datos Cargados</p>
+        <table class="cols">
+          <thead><tr><th>Key</th><th>MetodoPago</th><th>TipoMetodo</th></tr></thead>
+          <tbody>
+            <tr><td>-1</td><td>Desconocido</td><td>Desconocido</td></tr>
+            <tr><td>0</td><td>No Aplica</td><td>No Aplica</td></tr>
+            <tr><td>1</td><td>Tarjeta de Credito</td><td>Credito</td></tr>
+            <tr><td>2</td><td>Tarjeta de Debito</td><td>Debito</td></tr>
+            <tr><td>3</td><td>Efectivo</td><td>Efectivo</td></tr>
+            <tr><td>4</td><td>Transferencia</td><td>Transferencia</td></tr>
+            <tr><td>5</td><td>PayPal</td><td>Digital</td></tr>
+            <tr><td>6</td><td>Criptomoneda</td><td>Digital</td></tr>
+            <tr><td>7</td><td>Cheque</td><td>Transferencia</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="dim-card">
+      <div class="dim-card-header"><h3>&#128193; <code>dim.FuenteDatos</code></h3><span class="badge badge-meta">Metadatos</span></div>
+      <div class="dim-card-body">
+        <div class="dim-description">Dimension de metadatos que registra el <strong>origen de cada registro</strong> cargado en las tablas del DW. Permite auditar de que fuente proviene cada dato: archivos CSV, APIs REST o bases de datos externas. Es fundamental para la trazabilidad del proceso ETL.</div>
+        <div class="stats-row">
+          <div class="stat-box"><span class="n">9</span><span class="l">Total Registros</span></div>
+          <div class="stat-box"><span class="n">4</span><span class="l">Archivos CSV</span></div>
+          <div class="stat-box"><span class="n">2</span><span class="l">APIs REST</span></div>
+          <div class="stat-box"><span class="n">1</span><span class="l">BD Externa</span></div>
+        </div>
+        <p class="col-title">Datos Cargados</p>
+        <table class="cols">
+          <thead><tr><th>Key</th><th>TipoFuente</th><th>NombreFuente</th><th>Descripcion</th></tr></thead>
+          <tbody>
+            <tr><td>-1</td><td>Desconocido</td><td>Fuente Desconocida</td><td>Origen no identificado</td></tr>
+            <tr><td>0</td><td>No Aplica</td><td>No Aplica</td><td>No aplica fuente</td></tr>
+            <tr><td>1</td><td>Archivo CSV</td><td>customers.csv</td><td>Clientes desde archivo CSV</td></tr>
+            <tr><td>2</td><td>Archivo CSV</td><td>products.csv</td><td>Productos desde archivo CSV</td></tr>
+            <tr><td>3</td><td>Archivo CSV</td><td>orders.csv</td><td>Ordenes desde archivo CSV</td></tr>
+            <tr><td>4</td><td>Archivo CSV</td><td>order_details.csv</td><td>Detalles de ordenes CSV</td></tr>
+            <tr><td>5</td><td>API REST</td><td>api/clientes</td><td>Clientes actualizados via API</td></tr>
+            <tr><td>6</td><td>API REST</td><td>api/productos</td><td>Productos actualizados via API</td></tr>
+            <tr><td>8</td><td>BD Externa</td><td>BD Historial Ventas</td><td>Historial SQL Server/MySQL</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <div><div class="section-title">Evidencias de Ejecucion</div><div class="section-sub">Capturas de pantalla del proceso en SSMS</div></div>
+    </div>
+    <div class="screenshot-label">Evidencia 2: Validacion de dim.Producto, dim.EstadoOrden y dim.MetodoPago</div>
+    <div class="screenshot-wrapper">
+      <img src="Capturas Dimensiones DWH/Screenshot 2026-08-08 231558.png" alt="Validacion dim.Producto"/>
+      <div class="screenshot-caption">Figura 2 - Validacion de productos (2,000 activos, 7 categorias), todos los estados de orden y metodos de pago</div>
+    </div>
+    <div class="screenshot-label">Evidencia 3: Validacion de dim.FuenteDatos e Integridad</div>
+    <div class="screenshot-wrapper">
+      <img src="Capturas Dimensiones DWH/Screenshot 2026-08-08 231626.png" alt="Validacion dim.FuenteDatos"/>
+      <div class="screenshot-caption">Figura 3 - Detalle completo de dim.FuenteDatos y verificacion de registros especiales en todas las dimensiones</div>
+    </div>
+    <div class="screenshot-label">Evidencia 4: Panel de Mensajes - Validacion completada exitosamente</div>
+    <div class="screenshot-wrapper">
+      <img src="Capturas Dimensiones DWH/Screenshot 2026-08-08 231636.png" alt="Mensajes de validacion"/>
+      <div class="screenshot-caption">Figura 4 - Panel de mensajes de SSMS confirmando la ejecucion exitosa (VALIDACION COMPLETADA - 2026-08-08T23:10:55)</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <div><div class="section-title">Verificacion de Integridad</div><div class="section-sub">Comprobacion de registros especiales y buenas practicas DW</div></div>
+    </div>
+    <p style="margin-bottom:20px;font-size:14px;">Una buena practica en Data Warehousing es incluir en cada dimension registros especiales que reemplacen los valores NULL en las tablas de hechos. Esto mejora la integridad referencial y simplifica las consultas analiticas. A continuacion, el resultado de la verificacion:</p>
+    <table class="cols">
+      <thead><tr><th>Verificacion</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr><td>dim.Cliente - Registro Desconocido (Key = -1)</td><td style="color:#16a34a;font-weight:700;">OK</td></tr>
+        <tr><td>dim.Cliente - Registro No Aplica (Key = 0)</td><td style="color:#16a34a;font-weight:700;">OK</td></tr>
+        <tr><td>dim.Producto - Registro Desconocido (Key = -1)</td><td style="color:#16a34a;font-weight:700;">OK</td></tr>
+        <tr><td>dim.Producto - Registro No Aplica (Key = 0)</td><td style="color:#16a34a;font-weight:700;">OK</td></tr>
+        <tr><td>dim.Tiempo - Fecha Desconocida (FechaKey = 19000101)</td><td style="color:#16a34a;font-weight:700;">OK</td></tr>
+        <tr><td>dim.EstadoOrden - Registro Desconocido (Key = -1)</td><td style="color:#16a34a;font-weight:700;">OK</td></tr>
+        <tr><td>dim.MetodoPago - Registro Desconocido (Key = -1)</td><td style="color:#16a34a;font-weight:700;">OK</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <div><div class="section-title">Repositorio GitHub</div><div class="section-sub">Enlace al codigo fuente del proyecto</div></div>
+    </div>
+    <div class="github-box">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="white"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+      <div>
+        <div class="gh-title">Repositorio del Proyecto</div>
+        <a class="gh-url" href="https://github.com/Al3xRay/Data-Warehouse-ETL-Big-Data">https://github.com/Al3xRay/Data-Warehouse-ETL-Big-Data</a>
+        <div style="margin-top:8px;font-size:12px;color:#94a3b8;">Autor: Alexander Gomez &nbsp;&bull;&nbsp; alexandergomez41005@gmail.com</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <strong>DW_SistemaVentas</strong> - Informe de Carga de Dimensiones &nbsp;|&nbsp; Alexander Gomez &nbsp;|&nbsp; Agosto 2026 &nbsp;|&nbsp; SQL Server 17.0.4025
+</div>
+</body>
+</html>

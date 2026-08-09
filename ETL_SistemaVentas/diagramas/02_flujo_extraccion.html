@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Diagrama</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body {
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .mermaid {
+            width: 95vw;
+            max-height: 95vh;
+        }
+        .mermaid svg {
+            width: 100% !important;
+            height: auto !important;
+            max-height: 95vh;
+        }
+        @media print {
+            @page { margin: 0.5cm; size: landscape; }
+            html, body { width: 100%; height: 100%; }
+            .mermaid { width: 100%; max-height: 100vh; }
+            .mermaid svg { width: 100% !important; height: auto !important; max-height: 100vh; }
+        }
+    </style>
+</head>
+<body>
+    <div class="mermaid">
+flowchart TD
+    START(["Inicio del Ciclo de Extraccion"]) --> LOAD_CONFIG["Cargar Configuracion"]
+    LOAD_CONFIG --> VALIDATE_CONFIG{"Configuracion valida?"}
+    VALIDATE_CONFIG -- No --> LOG_ERROR_CFG["Log: Error de configuracion"] --> ABORT(["Abortar ciclo"])
+    VALIDATE_CONFIG -- Si --> INIT_EXTRACTORS["Inicializar Extractores via DI"]
+    INIT_EXTRACTORS --> PARALLEL_START["Extraccion Paralela - Task.WhenAll"]
+    PARALLEL_START --> CSV_FLOW
+    PARALLEL_START --> DB_FLOW
+    PARALLEL_START --> API_FLOW
+
+    subgraph CSV_FLOW ["Extraccion CSV"]
+        CSV_CHECK{"Archivo existe?"} -- Si --> CSV_READ["Leer con CsvHelper"]
+        CSV_CHECK -- No --> CSV_ERR["Log: No encontrado"]
+        CSV_READ --> CSV_VALIDATE["Validar estructura"]
+        CSV_VALIDATE --> CSV_RESULT["Resultado CSV"]
+    end
+
+    subgraph DB_FLOW ["Extraccion Base de Datos"]
+        DB_CONNECT{"Conexion exitosa?"} -- Si --> DB_QUERY["Ejecutar Query paginado"]
+        DB_CONNECT -- No --> DB_RETRY["Reintento Polly"]
+        DB_RETRY --> DB_CONNECT
+        DB_QUERY --> DB_MAP["Mapear a DataRecord"]
+        DB_MAP --> DB_RESULT["Resultado DB"]
+    end
+
+    subgraph API_FLOW ["Extraccion API REST"]
+        API_CALL{"HTTP 2xx?"} -- Si --> API_DESERIALIZE["Deserializar JSON"]
+        API_CALL -- No --> API_CIRCUIT{"Circuit Breaker abierto?"}
+        API_CIRCUIT -- No --> API_RETRY["Reintento con backoff"]
+        API_RETRY --> API_CALL
+        API_CIRCUIT -- Si --> API_ERR["Log: No disponible"]
+        API_DESERIALIZE --> API_PAGINATE{"Mas paginas?"}
+        API_PAGINATE -- Si --> API_CALL
+        API_PAGINATE -- No --> API_RESULT["Resultado API"]
+    end
+
+    CSV_RESULT --> CONSOLIDATE
+    CSV_ERR --> CONSOLIDATE
+    DB_RESULT --> CONSOLIDATE
+    API_RESULT --> CONSOLIDATE
+    API_ERR --> CONSOLIDATE
+    CONSOLIDATE["Consolidar Resultados"] --> CHECK_POLICY{"Politica de fallo?"}
+    CHECK_POLICY -- "Fallo Total" --> ABORT_TOTAL["Abortar y notificar"]
+    CHECK_POLICY -- "Exito o Parcial" --> STAGE["Persistir via DataLoader"]
+    STAGE --> LOG_METRICS["Log: Metricas"]
+    LOG_METRICS --> WAIT["Esperar intervalo"]
+    WAIT --> START
+    </div>
+    <script>mermaid.initialize({startOnLoad: true, theme: 'default', fontSize: 14});</script>
+</body>
+</html>

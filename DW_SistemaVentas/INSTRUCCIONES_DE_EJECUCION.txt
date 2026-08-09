@@ -1,0 +1,44 @@
+
+PASO 1: CREACIÓN DEL OPERATIONAL DATA STORE (ODS)
+
+1. 01_ODS\01_Crear_ODS_Database.sql
+2. 01_ODS\02_Crear_Tablas_ODS.sql
+3. 01_ODS\03_SP_Validacion_ODS.sql
+
+PASO 2: CREACIÓN DEL DATA WAREHOUSE (DW) Y PIPELINES
+
+-- A. Creación de la BD y Auditoría:
+4. 02_DW\01_Crear_DW_Database.sql
+5. 02_DW\04_Auditoria\01_Auditoria_DW.sql
+
+-- B. Creación de las Dimensiones:
+6. 02_DW\01_Dimensiones\01_Dim_Tiempo.sql
+7. 02_DW\01_Dimensiones\02_Dim_Cliente.sql
+8. 02_DW\01_Dimensiones\03_Dim_Producto.sql
+9. 02_DW\01_Dimensiones\04_Dim_Dominio_Fijo.sql
+
+-- C. Creación de los Hechos:
+10. 02_DW\02_Hechos\01_Fact_Ventas.sql
+
+-- D. Creación de los Procedimientos ETL
+11. 02_DW\03_ETL_Procedures\01_ETL_Merge_Clientes.sql
+12. 02_DW\03_ETL_Procedures\02_ETL_Merge_Productos.sql
+13. 02_DW\03_ETL_Procedures\03_ETL_Cargar_FactVentas.sql
+14. 02_DW\03_ETL_Procedures\04_ETL_Orquestador.sql
+
+PASO 3: CREACIÓN DE LOS DATA MARTS
+
+15. 03_DataMarts\DM_Ventas\01_Crear_DM_Ventas.sql
+16. 03_DataMarts\ETL_DataMarts\01_ETL_Poblar_DM_Ventas.sql
+
+PASO 4: INGESTA DE DATOS Y EJECUCIÓN DEL PIPELINE
+
+17. Abre el archivo: 04_Utilidades\01_Carga_Manual_CSV.sql y luego ejecutar
+
+--------------------------------------------------------------------------------
+PASO 5: PRUEBA DE RESULTADOS Y ANALÍTICA
+--------------------------------------------------------------------------------
+
+18. Abre el archivo: 04_Utilidades\02_Consultas_Prueba_DW.sql
+19. Ejecuta las consultas que están allí (puedes sombrear y ejecutar una por una).
+Verás resultados analíticos como KPIs Mensuales, Top 5 de Productos, y Ventas Cruzadas, que responden en milisegundos.
